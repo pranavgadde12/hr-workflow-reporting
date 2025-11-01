@@ -1,0 +1,133 @@
+approval_rules:
+  role_change:
+    description: "Rules for role change requests"
+    require_manager_approval: true
+    manager_timeout_hours: 48
+    
+    # Compliance review required for certain roles
+    require_compliance_for_roles:
+      - "Security Admin"
+      - "System Administrator"
+      - "Database Administrator"
+      - "IT Director"
+      - "VP Engineering"
+    
+    require_executive_approval_for_roles:
+      - "Director"
+      - "VP"
+      - "Chief Officer"
+    
+    auto_approve_rules:
+      - condition: "same_level_role_change"
+        approval_required: false
+
+  access_request:
+    description: "Rules for access request approvals"
+    require_manager_approval: true
+    require_compliance_for_systems:
+      - "Production Database"
+      - "Active Directory"
+      - "Security Tools"
+      - "Financial Systems"
+    
+    access_levels:
+      viewer:
+        require_approval: false
+        manager_only: true
+      editor:
+        require_approval: true
+        require_compliance: false
+      admin:
+        require_approval: true
+        require_compliance: true
+        require_executive: false
+
+  permission_update:
+    description: "Rules for permission updates"
+    auto_approve_threshold: "low"
+    escalate_on_high_risk: true
+    
+    high_risk_operations:
+      - "admin_access_grant"
+      - "multi_system_access"
+      - "production_access"
+
+escalation_rules:
+  auto_escalate_on:
+    - condition: "approval_timeout"
+      days: 5
+      escalate_to: "compliance_team"
+    
+    - condition: "high_risk_change"
+      escalate_to: "executive_team"
+    
+    - condition: "security_access"
+      escalate_to: "security_team"
+
+denial_rules:
+  auto_deny_on:
+    - condition: "no_manager"
+    - condition: "employee_exit"
+    - condition: "access_conflict"
+
+workflow_states:
+  valid_transitions:
+    submitted:
+      - "validating"
+    validating:
+      - "pending_approval"
+      - "rejected"
+    pending_approval:
+      - "approved"
+      - "rejected"
+      - "escalated"
+    escalated:
+      - "approved"
+      - "rejected"
+    approved:
+      - "generating_docs"
+      - "syncing"
+    generating_docs:
+      - "syncing"
+    syncing:
+      - "completed"
+    rejected:
+      - "closed"
+    completed:
+      - "closed"
+
+time_limits:
+  manager_review_hours: 48
+  compliance_review_hours: 72
+  executive_review_hours: 24
+  document_generation_minutes: 30
+  system_sync_minutes: 15
+
+notifications:
+  on_pending_approval:
+    recipient: "manager"
+    template: "pending_approval"
+  
+  on_escalation:
+    recipient: "escalation_team"
+    template: "escalation_notice"
+  
+  on_rejection:
+    recipient: "requester,manager"
+    template: "rejection_notice"
+  
+  on_approval:
+    recipient: "requester,manager"
+    template: "approval_notice"
+
+compliance_checks:
+  required_checks:
+    - "active_employee"
+    - "no_access_conflict"
+    - "manager_is_valid"
+    - "role_is_available"
+  
+  security_checks:
+    - "no_privilege_escalation"
+    - "segregation_of_duties"
+    - "least_privilege_principle"

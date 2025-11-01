@@ -1,0 +1,129 @@
+workflow:
+  name: "HR Automation Workflow"
+  version: "1.0.0"
+  description: "Enterprise workflow for role and access change management"
+  
+  # Intake settings
+  intake_enabled: true
+  auto_escalate_days: 5
+  max_concurrent_requests: 100
+  
+  # Request settings
+  request_timeout_hours: 72
+  allow_bulk_requests: true
+  bulk_request_max_items: 50
+
+approval:
+  # Required approvals
+  require_manager: true
+  require_compliance: true
+  require_executive: false
+  
+  # Approval paths
+  auto_escalate_days: 5
+  escalation_threshold: "HIGH"
+  allow_override: false
+  
+  # Approval hierarchy
+  manager_timeout_hours: 48
+  compliance_timeout_hours: 72
+  executive_timeout_hours: 24
+
+document:
+  # Document generation settings
+  templates_directory: "./templates"
+  output_directory: "./documents"
+  enable_version_control: true
+  retention_days: 365
+  
+  # Document types
+  generate_role_change: true
+  generate_access_request: true
+  generate_audit_report: true
+
+integration:
+  # API settings
+  api_enabled: true
+  api_port: 5000
+  api_host: "0.0.0.0"
+  
+  # Authentication
+  api_key_required: true
+  api_key_header: "X-API-Key"
+  
+  # Request settings
+  timeout_seconds: 30
+  retry_attempts: 3
+  retry_delay_seconds: 5
+  
+  # Downstream systems
+  enable_user_management_sync: true
+  enable_access_control_sync: true
+  enable_payroll_sync: false
+  enable_audit_sync: true
+
+audit:
+  # Logging settings
+  log_level: "INFO"
+  log_directory: "./logs"
+  log_file: "audit.log"
+  
+  # Retention
+  retention_days: 365
+  archive_after_days: 90
+  
+  # Audit details
+  log_request_data: true
+  log_approvals: true
+  log_api_calls: true
+  log_system_sync: true
+  
+  # Security
+  mask_sensitive_data: true
+  sensitive_fields:
+    - "password"
+    - "api_key"
+    - "secret"
+    - "ssn"
+
+notifications:
+  # Email notifications
+  email_enabled: true
+  smtp_server: "smtp.gmail.com"
+  smtp_port: 587
+  use_tls: true
+  
+  # Notification types
+  notify_on_submission: true
+  notify_on_approval: true
+  notify_on_rejection: true
+  notify_on_escalation: true
+  notify_on_completion: true
+
+security:
+  # Encryption
+  enable_encryption: true
+  encryption_algorithm: "AES-256"
+  
+  # Access control
+  enable_rbac: true
+  require_mfa: false
+  
+  # IP whitelisting
+  whitelist_enabled: false
+  allowed_ips: []
+
+database:
+  # Database settings (if applicable)
+  db_type: "sqlite"
+  db_path: "./data/workflow.db"
+  enable_backups: true
+  backup_frequency: "daily"
+
+email_templates:
+  from_address: "no-reply@example.com"
+  request_submission: "Request {{ request_id }} has been submitted"
+  request_approved: "Request {{ request_id }} has been approved"
+  request_rejected: "Request {{ request_id }} has been rejected"
+  escalation_notice: "Request {{ request_id }} requires escalation"
+  completion_notice: "Request {{ request_id }} is complete"
